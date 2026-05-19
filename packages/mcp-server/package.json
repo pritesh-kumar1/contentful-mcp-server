@@ -6,7 +6,8 @@
   "types": "./dist/index.d.ts",
   "type": "module",
   "bin": {
-    "contentful-mcp-server": "./dist/index.js"
+    "contentful-mcp-server": "./dist/index.js",
+    "contentful-mcp-server-http": "./dist/indexHttp.js"
   },
   "exports": {
     "./package.json": "./package.json",
@@ -35,7 +36,8 @@
     "test:run": "npm run inject-mcp-version && vitest run",
     "typecheck": "npm run inject-mcp-version && tsc --noEmit -p tsconfig.lib.json",
     "inject-mcp-version": "node scripts/injectMCPVersion.cjs",
-    "search-and-replace-mcp-version": "node scripts/searchAndReplaceMCPVersion.cjs"
+    "search-and-replace-mcp-version": "node scripts/searchAndReplaceMCPVersion.cjs",
+    "start:http": "node dist/indexHttp.js"
   },
   "author": "Contentful GmbH",
   "license": "MIT",
@@ -47,7 +49,8 @@
   "dependencies": {
     "@contentful/mcp-tools": "0.4.1",
     "@modelcontextprotocol/sdk": "^1.26.0",
-    "dotenv": "^17.2.3"
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1"
   },
   "devDependencies": {
     "@types/node": "^22.16.5",

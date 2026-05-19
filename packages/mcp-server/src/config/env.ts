@@ -1,5 +1,41 @@
+import { existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import dotenv from 'dotenv';
+
+const loadedEnvPaths = new Set<string>();
+
+/**
+ * Walk upward from `startDir` and load each `.env` found, farthest ancestor first
+ * (so repo-root values apply before package-local overrides; dotenv does not overwrite set keys).
+ */
+function loadDotenvWalkingUp(startDir: string): void {
+  let dir = resolve(startDir);
+  const found: string[] = [];
+  for (let i = 0; i < 16; i++) {
+    const candidate = resolve(dir, '.env');
+    if (existsSync(candidate)) {
+      found.push(candidate);
+    }
+    const parent = resolve(dir, '..');
+    if (parent === dir) {
+      break;
+    }
+    dir = parent;
+  }
+  for (const path of found.reverse()) {
+    const key = resolve(path);
+    if (loadedEnvPaths.has(key)) {
+      continue;
+    }
+    loadedEnvPaths.add(key);
+    dotenv.config({ path: key, quiet: true });
+  }
+}
+
+loadDotenvWalkingUp(dirname(fileURLToPath(import.meta.url)));
+loadDotenvWalkingUp(process.cwd());
 dotenv.config({ quiet: true });
 
 const EnvSchema = z.object({
